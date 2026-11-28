@@ -64,24 +64,35 @@ Once installed, just prompt your agent inside any AI project:
 │           ├── annex-iv-technical-doc.md
 │           ├── risk-management-register.md
 │           └── fria-template.md
+├── integrations/                        # Standards-first modern-stack adapters & playbooks (preferred!)
+│   ├── README.md                        # Stack-detection matrix (OTel, C2PA, OpenFeature, Promptfoo, etc.)
+│   ├── opentelemetry-genai/             # Art. 12/19: OTel GenAI SpanProcessor (Python + TS) & WORM guide
+│   ├── c2pa-provenance/                 # Art. 50(2): C2PA Content Credentials (trainedAlgorithmicMedia)
+│   ├── openfeature-hitl/                # Art. 14: OpenFeature KillSwitchStore + LangGraph / Temporal HITL
+│   ├── promptfoo-eval-gate/             # Art. 9/15: Ready-to-run Promptfoo EU AI Act CI eval pack
+│   └── vercel-ai-and-fastapi/           # Art. 50(1)/12: Next.js + Vercel AI SDK, FastAPI & Langfuse recipes
 ├── toolkits/
-│   ├── README.md                        # How language-agnostic specs + reference implementations work
+│   ├── README.md                        # Zero-dep fallback libraries + language-agnostic specs
 │   ├── specs/                           # Language-agnostic specs (for Go, Rust, Java, C#, etc.)
 │   │   ├── logging-traceability.md      # Art. 12 & 19 tamper-evident audit logging
 │   │   ├── versioning-lineage.md        # Model, prompt, dataset & eval lineage
 │   │   ├── transparency-disclosure.md   # Art. 50 disclosures & synthetic content provenance
-│   │   └── human-oversight.md           # Art. 14 HITL gates, overrides & kill switches
+│   │   ├── human-oversight.md           # Art. 14 HITL gates, overrides & kill switches
+│   │   ├── incident-reporting.md        # Art. 73 statutory deadline tracking (2 / 10 / 15 days)
+│   │   └── eval-gate.md                 # Art. 9 & 15 pre-release metric threshold gate
 │   ├── python/                          # Zero-dependency Python 3.10+ package (`eu_ai_act_kit`)
 │   └── typescript/                      # Zero-dependency TypeScript/ESM package (`@eu-ai-act-kit/core`)
+├── examples/                            # Runnable end-to-end Python & TypeScript compliance demos
 ├── plugin.json                          # Antigravity native plugin manifest
 └── .claude-plugin/plugin.json           # Claude Code plugin manifest
 ```
 
 ---
 
-## Toolkits Included
+## Modern-Stack Integrations vs. Zero-Dep Toolkits
 
-All toolkits are **zero external dependencies**, framework-agnostic, and backed by **language-agnostic specifications** in [`toolkits/specs/`](toolkits/specs/) so your AI agent can either drop in the Python/TypeScript library or generate an idiomatic implementation in Go, Rust, Java, C#, etc.
+- **Already using OpenTelemetry, Langfuse, C2PA, OpenFeature / LaunchDarkly, LangGraph, Temporal, Promptfoo, Next.js / Vercel AI SDK, or FastAPI?** Start with [`integrations/`](integrations/README.md)—the `eu-ai-act` Agent Skill automatically detects these tools and layers compliance natively into your stack with thin adapters.
+- **Starting from scratch or using Go / Rust / Java / C#?** Use the zero-dependency reference libraries in [`toolkits/`](toolkits/README.md) or let your coding agent implement them idiomatically from [`toolkits/specs/`](toolkits/specs/).
 
 | Capability | EU AI Act Basis | What It Provides |
 | :--- | :--- | :--- |

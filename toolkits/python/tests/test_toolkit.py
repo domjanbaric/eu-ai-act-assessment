@@ -392,5 +392,75 @@ class TestIncidentsEvalsAndCli(unittest.TestCase):
             self.assertEqual(cli_main(["check-evals", str(metrics_file), str(thresholds_file)]), 0)
 
 
+class TestModernStackAdapters(unittest.TestCase):
+    def test_opentelemetry_genai_processor_and_openfeature_kill_switch(self) -> None:
+        import importlib.util
+
+        def _load_module(name: str, path: Path):
+            spec = importlib.util.spec_from_file_location(name, path)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+
+        otel_mod = _load_module(
+            "otel_proc", REPO_ROOT / "integrations" / "opentelemetry-genai" / "python_processor.py"
+        )
+        of_mod = _load_module(
+            "of_adapter", REPO_ROOT / "integrations" / "openfeature-hitl" / "python_adapter.py"
+        )
+
+        # Fake duck-typed OTel span
+        class FakeSpan:
+            def __init__(self) -> None:
+                self.name = "gen_ai.chat"
+                self.attributes: dict[str, object] = {
+                    "gen_ai.request.model": "gpt-4o-2024-11-20",
+                    "gen_ai.prompt": "Sensitive prompt text",
+                    "gen_ai.completion": "Model output",
+                }
+
+            def set_attribute(self, key: str, value: object) -> None:
+                self.attributes[key] = value
+
+        sink = InMemoryAuditSink()
+        logger = AuditLogger(sink=sink, system_id="otel-sys")
+        processor = otel_mod.EuAiActSpanProcessor(
+            system_id="otel-sys",
+            version_fingerprint="fp-otel-1",
+            audit_logger=logger,
+        )
+        span = FakeSpan()
+        processor.on_start(span)
+        processor.on_end(span)
+
+        self.assertEqual(span.attributes["eu_ai_act.system_id"], "otel-sys")
+        self.assertEqual(span.attributes["gen_ai.prompt"], "[REDACTED_HASH_RECORDED]")
+        self.assertIn("eu_ai_act.input_sha256", span.attributes)
+        self.assertEqual(len(sink.records), 1)
+
+        # Fake duck-typed OpenFeature client (test normal + fail-closed error behavior)
+        class FakeOpenFeatureClient:
+            def __init__(self, value: bool = False, fail: bool = False) -> None:
+                self.value = value
+                self.fail = fail
+
+            def get_boolean_value(self, key: str, default: bool, ctx=None) -> bool:
+                if self.fail:
+                    raise RuntimeError("Flag provider unreachable")
+                return self.value
+
+        ks_ok = of_mod.OpenFeatureKillSwitchStore(FakeOpenFeatureClient(value=False), flag_key="ai.ks")
+        gate = HumanOversightGate(kill_switch_store=ks_ok)
+        self.assertFalse(gate.kill_switch_active)
+
+        ks_fail_closed = of_mod.OpenFeatureKillSwitchStore(
+            FakeOpenFeatureClient(fail=True), flag_key="ai.ks", fail_closed=True
+        )
+        gate_fc = HumanOversightGate(kill_switch_store=ks_fail_closed)
+        blocked = gate_fc.evaluate(input_data="x", ai_output="y", confidence=0.99)
+        self.assertEqual(blocked.status, DecisionStatus.BLOCKED_KILL_SWITCH)
+
+
 if __name__ == "__main__":
     unittest.main()

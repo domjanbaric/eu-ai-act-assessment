@@ -35,10 +35,11 @@ Compliance document templates (populate with real codebase evidence, never leave
 - [resources/risk-management-register.md](./resources/risk-management-register.md)
 - [resources/fria-template.md](./resources/fria-template.md)
 
-Engineering toolkits (relative to repo root):
-- Language-agnostic specs (implement in **any** language): `../../toolkits/specs/`
-- Ready-to-use Python package: `../../toolkits/python/eu_ai_act_kit/`
-- Ready-to-use TypeScript package: `../../toolkits/typescript/src/`
+Modern-stack integrations & engineering toolkits (relative to repo root):
+- **Standards-first modern-stack integrations (check first!):** `../../integrations/README.md` (OpenTelemetry GenAI, C2PA, OpenFeature, LangGraph/Temporal, Promptfoo, Next.js/Vercel AI SDK, FastAPI, Langfuse)
+- **Fallback language-agnostic specs (any language):** `../../toolkits/specs/`
+- **Fallback zero-dependency Python package:** `../../toolkits/python/eu_ai_act_kit/`
+- **Fallback zero-dependency TypeScript package:** `../../toolkits/typescript/src/`
 
 ---
 
@@ -109,21 +110,26 @@ When asked to draft compliance documentation:
 
 ---
 
-### Mode 4: Engineering Remediation & Toolkit Integration
-When asked to fix gaps or implement compliance controls:
-1. Match each gap to the right control:
+### Mode 4: Engineering Remediation & Stack-First Integration
+When asked to fix gaps or implement compliance controls, **prefer integrating with the repo's existing modern stack** rather than forcing bespoke libraries:
+
+1. **Step 1 — Check Existing Modern Stack First (`../../integrations/`):**
+   - Already using **OpenTelemetry / Datadog / Arize / Grafana / Langfuse**? Wire in `integrations/opentelemetry-genai/` (`EuAiActSpanProcessor` + WORM retention) instead of replacing observability with a local file logger.
+   - Generating **images, audio, or video** (Art. 50(2))? Use `integrations/c2pa-provenance/` (C2PA Content Credentials with `trainedAlgorithmicMedia`) alongside visible labels.
+   - Already using **OpenFeature / LaunchDarkly / Flagsmith / PostHog / LangGraph / Temporal**? Wire in `integrations/openfeature-hitl/` (`OpenFeatureKillSwitchStore` + durable `interrupt()` / signal HITL).
+   - Need **Art. 9 & 15 pre-release eval gates** in CI? Adapt `integrations/promptfoo-eval-gate/promptfooconfig.eu-ai-act.yaml`.
+   - Built on **Next.js + Vercel AI SDK, FastAPI, or Langfuse**? Follow `integrations/vercel-ai-and-fastapi/README.md`.
+2. **Step 2 — Fallback to Zero-Dependency Toolkits or Language-Agnostic Specs (`../../toolkits/`):**
+   Where the repo has no existing stack tool (or needs EU-AI-Act-specific primitives like tamper-evident hash chaining, Art. 73 statutory deadline tracking, or Annex IV changelog export), match the gap to:
    - **Art. 12 / Art. 19 Logging, Retention & Traceability** → `toolkits/specs/logging-traceability.md`
    - **Art. 11 / Annex IV Model, Prompt & Dataset Versioning** → `toolkits/specs/versioning-lineage.md`
    - **Art. 50 Transparency, EU Locales & Web Middleware** → `toolkits/specs/transparency-disclosure.md`
    - **Art. 14 Human Oversight, Reversal & Kill Switch** → `toolkits/specs/human-oversight.md`
    - **Art. 73 Serious Incident Deadline Tracking** → `toolkits/specs/incident-reporting.md`
    - **Art. 9 / Art. 15 Pre-Release Eval CI Gate** → `toolkits/specs/eval-gate.md`
-2. **Choose the right implementation path for the target repo's language:**
-   - **Python repo:** Vendor or install from `toolkits/python/eu_ai_act_kit/` and wire it into the repo's inference/API/agent entrypoints.
-   - **TypeScript / JS repo:** Vendor or install from `toolkits/typescript/src/` and wire it into the repo's handlers/middleware/SDK wrappers.
-   - **Any other language (Go, Rust, Java, C#, etc.):** Read the language-agnostic spec in `toolkits/specs/` and generate an idiomatic, tested module matching the spec directly in the user's repo.
-3. **CI/CD Hardening:** Where CI/CD gaps exist, propose or add workflow steps (eval gates on prompt/model diffs, Annex IV freshness checks, audit-log chain verification tests, dependency security scans).
-4. **Verify:** Run the repo's existing test suite plus new tests verifying the added compliance controls (e.g., tamper detection on audit logs, Art. 50 headers present, Art. 14 kill-switch & threshold behavior).
+   - Use `toolkits/python/eu_ai_act_kit/` for Python repos, `toolkits/typescript/src/` for TypeScript/JS repos, or generate an idiomatic, tested module from `toolkits/specs/` for Go, Rust, Java, C#, etc.
+3. **CI/CD Hardening:** Where CI/CD gaps exist, propose or add workflow steps (Promptfoo/eval gates on prompt/model diffs, Annex IV freshness checks, audit-log chain verification tests, dependency security scans).
+4. **Verify:** Run the repo's existing test suite plus new tests verifying the added compliance controls (e.g., OTel attributes, OpenFeature fail-closed kill switch, tamper detection on audit logs, Art. 50 headers present).
 
 ---
 

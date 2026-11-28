@@ -371,4 +371,61 @@ describe("EU AI Act TypeScript Toolkit", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("integrates with OpenTelemetry GenAI spans and OpenFeature fail-closed kill switches", async () => {
+    const { EuAiActSpanProcessor } = await import(
+      "../../../integrations/opentelemetry-genai/ts_processor.ts"
+    );
+    const { OpenFeatureKillSwitchStore } = await import(
+      "../../../integrations/openfeature-hitl/ts_adapter.ts"
+    );
+
+    const attrs: Record<string, unknown> = {
+      "gen_ai.request.model": "gpt-4o-2024-11-20",
+      "gen_ai.prompt": "Sensitive prompt",
+      "gen_ai.completion": "Response text",
+    };
+    const fakeSpan = {
+      name: "gen_ai.chat",
+      attributes: attrs,
+      setAttribute(k: string, v: string | number | boolean) {
+        attrs[k] = v;
+      },
+    };
+
+    const sink = new InMemoryAuditSink();
+    const auditLogger = new AuditLogger({ sink, systemId: "otel-ts" });
+    const processor = new EuAiActSpanProcessor({
+      systemId: "otel-ts",
+      versionFingerprint: "fp-otel-ts",
+      auditLogger,
+    });
+    processor.onStart(fakeSpan);
+    processor.onEnd(fakeSpan);
+
+    assert.equal(attrs["eu_ai_act.system_id"], "otel-ts");
+    assert.equal(attrs["gen_ai.prompt"], "[REDACTED_HASH_RECORDED]");
+    assert.equal(typeof attrs["eu_ai_act.input_sha256"], "string");
+    assert.equal(sink.records.length, 1);
+
+    const ksOk = new OpenFeatureKillSwitchStore({
+      client: { getBooleanValue: () => false },
+      flagKey: "ai.ks",
+    });
+    const gateOk = new HumanOversightGate({ killSwitchStore: ksOk });
+    assert.equal(gateOk.killSwitchActive, false);
+
+    const ksFailClosed = new OpenFeatureKillSwitchStore({
+      client: {
+        getBooleanValue: () => {
+          throw new Error("Flag provider offline");
+        },
+      },
+      flagKey: "ai.ks",
+      failClosed: true,
+    });
+    const gateFc = new HumanOversightGate({ killSwitchStore: ksFailClosed });
+    const blocked = gateFc.evaluate({ inputData: "x", aiOutput: "y", confidence: 0.99 });
+    assert.equal(blocked.status, "BLOCKED_KILL_SWITCH");
+  });
 });
