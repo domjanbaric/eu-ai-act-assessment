@@ -112,10 +112,12 @@ When asked to draft compliance documentation:
 ### Mode 4: Engineering Remediation & Toolkit Integration
 When asked to fix gaps or implement compliance controls:
 1. Match each gap to the right control:
-   - **Art. 12 / Art. 19 Logging & Traceability** → `toolkits/specs/logging-traceability.md`
-   - **Art. 11 / Annex IV Model & Prompt Versioning** → `toolkits/specs/versioning-lineage.md`
-   - **Art. 50 Transparency & Disclosure** → `toolkits/specs/transparency-disclosure.md`
-   - **Art. 14 Human Oversight & Kill Switch** → `toolkits/specs/human-oversight.md`
+   - **Art. 12 / Art. 19 Logging, Retention & Traceability** → `toolkits/specs/logging-traceability.md`
+   - **Art. 11 / Annex IV Model, Prompt & Dataset Versioning** → `toolkits/specs/versioning-lineage.md`
+   - **Art. 50 Transparency, EU Locales & Web Middleware** → `toolkits/specs/transparency-disclosure.md`
+   - **Art. 14 Human Oversight, Reversal & Kill Switch** → `toolkits/specs/human-oversight.md`
+   - **Art. 73 Serious Incident Deadline Tracking** → `toolkits/specs/incident-reporting.md`
+   - **Art. 9 / Art. 15 Pre-Release Eval CI Gate** → `toolkits/specs/eval-gate.md`
 2. **Choose the right implementation path for the target repo's language:**
    - **Python repo:** Vendor or install from `toolkits/python/eu_ai_act_kit/` and wire it into the repo's inference/API/agent entrypoints.
    - **TypeScript / JS repo:** Vendor or install from `toolkits/typescript/src/` and wire it into the repo's handlers/middleware/SDK wrappers.

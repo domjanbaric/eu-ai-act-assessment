@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eu-ai-act-kit"
-version = "0.1.0"
-description = "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, and Art. 14 human oversight."
+version = "0.2.0"
+description = "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, and Art. 15 eval gates."
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = []
+
+[project.scripts]
+eu-ai-act-kit = "eu_ai_act_kit.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

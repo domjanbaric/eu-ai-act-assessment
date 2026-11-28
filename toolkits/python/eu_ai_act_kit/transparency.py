@@ -1,20 +1,30 @@
-"""EU AI Act Article 50: Interaction disclosures & machine-readable synthetic content provenance."""
+"""EU AI Act Article 50: Localized disclosures, ASGI/WSGI middleware & synthetic content provenance."""
 
 from __future__ import annotations
 
 import hashlib
 import hmac
-import json
+import html
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Any, Literal
+from typing import Any, Awaitable, Callable, Iterable, Literal
+
+from .logging import canonical_json
 
 ContentType = Literal["text", "image", "audio", "video", "multimodal"]
 ManipulationType = Literal["generated", "manipulated", "deepfake"]
 
-
-def _canonical_json(payload: Any) -> str:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+_INTERACTION_TEMPLATES: dict[str, str] = {
+    "en": "You are interacting with an AI system ({label}). Responses are AI-generated and may contain errors.",
+    "de": "Sie interagieren mit einem KI-System ({label}). Antworten werden KI-generiert und können Fehler enthalten.",
+    "fr": "Vous interagissez avec un système d'IA ({label}). Les réponses sont générées par l'IA et peuvent contenir des erreurs.",
+    "es": "Está interactuando con un sistema de IA ({label}). Las respuestas son generadas por IA y pueden contener errores.",
+    "it": "Stai interagendo con un sistema di IA ({label}). Le risposte sono generate dall'IA e possono contenere errori.",
+    "nl": "U communiceert met een AI-systeem ({label}). Antwoorden worden door AI gegenereerd en kunnen fouten bevatten.",
+    "pl": "Korzystasz z systemu AI ({label}). Odpowiedzi są generowane przez AI i mogą zawierać błędy.",
+    "pt": "Está a interagir com um sistema de IA ({label}). As respostas são geradas por IA e podem conter erros.",
+    "hr": "Komunicirate s AI sustavom ({label}). Odgovore generira umjetna inteligencija i mogu sadržavati pogreške.",
+}
 
 
 def _content_bytes(content: str | bytes) -> bytes:
@@ -26,17 +36,39 @@ def build_interaction_disclosure(
     *,
     system_name: str | None = None,
     locale: str = "en",
+    custom_template: str | None = None,
 ) -> dict[str, str]:
-    """Build an accessible Art. 50(1) & 50(5) first-interaction notice for chatbots/agents."""
+    """Build an accessible, localized Art. 50(1) & 50(5) first-interaction notice."""
     label = system_name or system_id
-    notice = f"You are interacting with an AI system ({label}). Responses are AI-generated and may contain errors."
+    lang = locale.lower().split("-")[0].split("_")[0]
+    template = custom_template or _INTERACTION_TEMPLATES.get(lang, _INTERACTION_TEMPLATES["en"])
+    resolved_locale = lang if lang in _INTERACTION_TEMPLATES else "en"
+    notice = template.format(label=label)
     return {
         "article": "50(1)",
         "system_id": system_id,
-        "locale": locale,
+        "locale": resolved_locale if custom_template is None else locale,
         "notice": notice,
         "aria_label": f"AI disclosure: {notice}",
     }
+
+
+def render_html_disclosure_banner(
+    system_id: str,
+    *,
+    system_name: str | None = None,
+    locale: str = "en",
+) -> str:
+    """Render an accessible Art. 50(1)/(5) HTML banner safe against XSS."""
+    disclosure = build_interaction_disclosure(system_id, system_name=system_name, locale=locale)
+    escaped_notice = html.escape(disclosure["notice"])
+    escaped_aria = html.escape(disclosure["aria_label"], quote=True)
+    escaped_id = html.escape(system_id, quote=True)
+    return (
+        f'<aside class="eu-ai-act-disclosure" role="note" aria-label="{escaped_aria}" '
+        f'data-ai-system-id="{escaped_id}" data-eu-ai-act-article="50(1)">'
+        f"{escaped_notice}</aside>"
+    )
 
 
 def build_disclosure_headers(
@@ -58,16 +90,93 @@ def build_disclosure_headers(
     return headers
 
 
+class AITransparencyASGIMiddleware:
+    """Zero-dependency ASGI middleware (FastAPI / Starlette / Litestar) injecting Art. 50 headers."""
+
+    def __init__(
+        self,
+        app: Callable[..., Awaitable[Any]],
+        *,
+        system_id: str,
+        article: str = "50(1)",
+        notice: str | None = None,
+        version_fingerprint: str | None = None,
+        path_prefixes: Iterable[str] = ("/",),
+    ) -> None:
+        self.app = app
+        self.path_prefixes = tuple(path_prefixes)
+        self._header_pairs = [
+            (k.lower().encode("latin-1"), v.encode("latin-1"))
+            for k, v in build_disclosure_headers(
+                system_id,
+                article=article,
+                notice=notice,
+                version_fingerprint=version_fingerprint,
+            ).items()
+        ]
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") != "http" or not str(scope.get("path", "")).startswith(self.path_prefixes):
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: dict[str, Any]) -> None:
+            if message.get("type") == "http.response.start":
+                headers = list(message.get("headers", []))
+                existing = {k.lower() for k, _ in headers}
+                for key, val in self._header_pairs:
+                    if key not in existing:
+                        headers.append((key, val))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+class AITransparencyWSGIMiddleware:
+    """Zero-dependency WSGI middleware (Flask / Django) injecting Art. 50 headers."""
+
+    def __init__(
+        self,
+        app: Callable[..., Any],
+        *,
+        system_id: str,
+        article: str = "50(1)",
+        notice: str | None = None,
+        version_fingerprint: str | None = None,
+        path_prefixes: Iterable[str] = ("/",),
+    ) -> None:
+        self.app = app
+        self.path_prefixes = tuple(path_prefixes)
+        self._headers = build_disclosure_headers(
+            system_id,
+            article=article,
+            notice=notice,
+            version_fingerprint=version_fingerprint,
+        )
+
+    def __call__(self, environ: dict[str, Any], start_response: Callable[..., Any]) -> Any:
+        path = str(environ.get("PATH_INFO", ""))
+        if not path.startswith(self.path_prefixes):
+            return self.app(environ, start_response)
+
+        def wrapped_start_response(status: str, headers: list[tuple[str, str]], exc_info: Any = None) -> Any:
+            existing = {k.lower() for k, _ in headers}
+            augmented = list(headers)
+            for k, v in self._headers.items():
+                if k.lower() not in existing:
+                    augmented.append((k, v))
+            return start_response(status, augmented, exc_info)
+
+        return self.app(environ, wrapped_start_response)
+
+
 def requires_public_interest_disclosure(
     *,
     human_reviewed: bool,
     editorial_owner: str | None,
 ) -> bool:
-    """Art. 50(4) editorial-control check for AI-generated text on matters of public interest.
-
-    Disclosure is required UNLESS the text underwent human review/editorial control AND a
-    natural or legal person holds editorial responsibility.
-    """
+    """Art. 50(4) editorial-control check for AI-generated text on matters of public interest."""
     return not (human_reviewed and bool(editorial_owner and editorial_owner.strip()))
 
 
@@ -92,7 +201,7 @@ class ContentProvenance:
 
 def _sign_provenance_body(body: dict[str, Any], secret_key: str | bytes) -> str:
     key = secret_key if isinstance(secret_key, bytes) else secret_key.encode("utf-8")
-    return hmac.new(key, _canonical_json(body).encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(key, canonical_json(body).encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def tag_synthetic_content(
@@ -120,7 +229,7 @@ def tag_synthetic_content(
         "system_id": system_id,
         "model_id": model_id,
         "version_fingerprint": version_fingerprint,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "content_sha256": digest,
         "human_reviewed": human_reviewed,
         "editorial_owner": editorial_owner,

@@ -6,25 +6,37 @@ on:
   pull_request:
 
 jobs:
-  test-python:
+  test-python-and-cross-lang:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Python toolkit tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run Python toolkit tests (including cross-language verification)
         run: python3 -m unittest discover -s toolkits/python/tests -v
+      - name: Run Python end-to-end demo
+        run: python3 examples/python/end_to_end_demo.py
 
   test-typescript:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run TypeScript toolkit tests
+      - name: Run TypeScript toolkit tests (including cross-language verification)
         run: node --test toolkits/typescript/tests/toolkit.test.ts
+      - name: Run TypeScript end-to-end demo
+        run: node examples/typescript/end_to_end_demo.ts
+      - name: Type-check TypeScript sources with tsc
+        run: npx --yes -p typescript@5.8 tsc --noEmit -p toolkits/typescript/tsconfig.json
 
   validate-manifests:
     runs-on: ubuntu-latest

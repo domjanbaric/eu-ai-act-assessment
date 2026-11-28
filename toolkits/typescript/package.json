@@ -1,11 +1,14 @@
 {
   "name": "@eu-ai-act-kit/core",
-  "version": "0.1.0",
-  "description": "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, and Art. 14 human oversight.",
+  "version": "0.2.0",
+  "description": "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, and Art. 15 eval gates.",
   "type": "module",
   "license": "Apache-2.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "eu-ai-act-kit": "./dist/cli.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -14,6 +17,7 @@
   },
   "scripts": {
     "test": "node --test tests/toolkit.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.json"
   },
   "engines": {

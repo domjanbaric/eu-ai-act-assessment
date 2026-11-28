@@ -85,10 +85,12 @@ All toolkits are **zero external dependencies**, framework-agnostic, and backed 
 
 | Capability | EU AI Act Basis | What It Provides |
 | :--- | :--- | :--- |
-| **Logging & Traceability** | Art. 12, Art. 19 | Hash-chained tamper-evident JSONL audit logs, input/output hashing, configurable PII redaction, chain integrity verification |
-| **Versioning & Lineage** | Art. 11, Art. 12, Annex IV | Immutable snapshots binding model ID, system prompt hash, parameters, dataset ref, and eval metrics to every inference |
-| **Transparency & Disclosure** | Art. 50 | Standard HTTP disclosure headers, structured response metadata, synthetic-content provenance/watermark markers |
-| **Human Oversight** | Art. 14 | Confidence-threshold routing, human-in-the-loop approval hooks, explicit override recording, emergency kill switch |
+| **Logging & Traceability** | Art. 12, Art. 19 | Multi-process-safe hash-chained JSONL audit logs, pluggable `AuditSink`, Luhn-validated PII redaction, rotation & 6-month retention guards, cross-language chain verifier |
+| **Versioning & Lineage** | Art. 11, Art. 12, Annex IV | Immutable snapshots binding model ID, prompt hash, parameters, dataset refs & git commit, `VersionRegistry`, and Annex IV §6 Markdown changelog export |
+| **Transparency & Disclosure** | Art. 50 | Localized EU disclosures (9 languages), accessible HTML banner, ASGI/WSGI & Express/Fetch middleware, HMAC-signed synthetic content provenance |
+| **Human Oversight** | Art. 14 | Confidence gating, dual-reviewer verification (Art. 14(5)), persistent `DecisionStore` & `KillSwitchStore`, explicit post-hoc reversal (Art. 14(4)(d)) |
+| **Serious Incident Tracker** | Art. 73 | Automatic statutory deadline calculation (2 / 10 / 15 days), overdue detection, and EU market surveillance notification drafts |
+| **Eval & CI/CD Gate + CLI** | Art. 9, Art. 15 | Threshold gate for accuracy/fairness/security metrics + CLI (`verify-log`, `check-model`, `check-evals`) for GitHub Actions |
 
 ---
 
