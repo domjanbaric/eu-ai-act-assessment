@@ -13,8 +13,7 @@ In distributed production services, do **not** rely on an in-memory boolean or l
 ### Python (`openfeature-sdk`)
 ```python
 from openfeature import api
-from eu_ai_act_kit import HumanOversightGate
-from integrations.openfeature_hitl.python_adapter import OpenFeatureKillSwitchStore
+from eu_ai_act_kit import HumanOversightGate, OpenFeatureKillSwitchStore  # Or copy ./python_adapter.py
 
 of_client = api.get_client()
 ks_store = OpenFeatureKillSwitchStore(
@@ -28,8 +27,7 @@ gate = HumanOversightGate(kill_switch_store=ks_store, audit_logger=logger)
 ### TypeScript (`@openfeature/server-sdk`)
 ```ts
 import { OpenFeature } from "@openfeature/server-sdk";
-import { HumanOversightGate } from "../../toolkits/typescript/src/index.ts";
-import { OpenFeatureKillSwitchStore } from "./ts_adapter.ts";
+import { HumanOversightGate, OpenFeatureKillSwitchStore } from "@eu-ai-act-kit/core"; // Or copy ./ts_adapter.ts
 
 const client = OpenFeature.getClient();
 const ksStore = new OpenFeatureKillSwitchStore({

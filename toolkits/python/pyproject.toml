@@ -5,10 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eu-ai-act-kit"
 version = "0.2.0"
-description = "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, and Art. 15 eval gates."
+description = "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, Art. 15 eval gates, and OTel/OpenFeature adapters."
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
+authors = [{ name = "Domjan Barić" }]
+keywords = ["eu-ai-act", "ai-compliance", "ai-governance", "opentelemetry", "openfeature"]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/domjanbaric/eu-ai-act-assessment"
+Repository = "https://github.com/domjanbaric/eu-ai-act-assessment"
+Issues = "https://github.com/domjanbaric/eu-ai-act-assessment/issues"
 
 [project.scripts]
 eu-ai-act-kit = "eu_ai_act_kit.__main__:main"

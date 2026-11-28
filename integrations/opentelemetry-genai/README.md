@@ -21,7 +21,7 @@ It also optionally **tees a tamper-evident hash-chained mirror** to an `AuditLog
 
 ```python
 from opentelemetry.sdk.trace import TracerProvider
-from integrations.opentelemetry_genai.python_processor import EuAiActSpanProcessor
+from eu_ai_act_kit import EuAiActSpanProcessor  # Or copy ./python_processor.py directly into your repo
 
 provider = TracerProvider()
 provider.add_span_processor(
@@ -39,7 +39,7 @@ provider.add_span_processor(
 
 ```ts
 import { BasicTracerProvider } from "@opentelemetry/sdk-trace-base";
-import { EuAiActSpanProcessor } from "./integrations/opentelemetry-genai/ts_processor.ts";
+import { EuAiActSpanProcessor } from "@eu-ai-act-kit/core"; // Or copy ./ts_processor.ts directly into your repo
 
 const provider = new BasicTracerProvider({
   spanProcessors: [

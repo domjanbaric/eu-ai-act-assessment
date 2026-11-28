@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test-python-and-cross-lang:
+  test-python:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run Python toolkit tests (including cross-language verification)
+      - name: Run Python toolkit & cross-language tests
         run: python3 -m unittest discover -s toolkits/python/tests -v
       - name: Run Python end-to-end demo
         run: python3 examples/python/end_to_end_demo.py
@@ -31,24 +31,45 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run TypeScript toolkit tests (including cross-language verification)
+      - name: Run TypeScript toolkit & cross-language tests
         run: node --test toolkits/typescript/tests/toolkit.test.ts
       - name: Run TypeScript end-to-end demo
         run: node examples/typescript/end_to_end_demo.ts
-      - name: Type-check TypeScript sources with tsc
-        run: npx --yes -p typescript@5.8 tsc --noEmit -p toolkits/typescript/tsconfig.json
+      - name: Install TypeScript dev types and run strict tsc --noEmit
+        working-directory: toolkits/typescript
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit -p tsconfig.json
+          npx tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --skipLibCheck --rewriteRelativeImportExtensions ../../integrations/opentelemetry-genai/ts_processor.ts ../../integrations/openfeature-hitl/ts_adapter.ts
 
-  validate-manifests:
+  validate-repo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate JSON manifests and SKILL.md frontmatter
+      - name: Validate manifests, SKILL.md frontmatter, and local Markdown links
         run: |
           python3 -c '
-          import json, pathlib
+          import json, pathlib, re
+
+          root = pathlib.Path(".")
           for p in ["plugin.json", ".claude-plugin/plugin.json", "toolkits/typescript/package.json", "toolkits/typescript/tsconfig.json"]:
-              json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
-          skill = pathlib.Path("skills/eu-ai-act/SKILL.md").read_text(encoding="utf-8")
+              json.loads((root / p).read_text(encoding="utf-8"))
+
+          skill = (root / "skills/eu-ai-act/SKILL.md").read_text(encoding="utf-8")
           assert skill.startswith("---\nname: eu-ai-act\n"), "Missing SKILL.md frontmatter"
-          print("All manifests and SKILL.md validated.")
+
+          link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
+          broken = []
+          for md in root.rglob("*.md"):
+              if "node_modules" in md.parts:
+                  continue
+              text = md.read_text(encoding="utf-8")
+              for m in link_re.finditer(text):
+                  target = m.group(1).strip()
+                  if target.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  if not (md.parent / target).resolve().exists():
+                      broken.append((str(md), target))
+          assert not broken, f"Broken local markdown links: {broken}"
+          print("All manifests, SKILL.md, and local markdown links validated.")
           '

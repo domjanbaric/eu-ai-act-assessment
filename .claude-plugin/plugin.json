@@ -1,5 +1,11 @@
 {
   "name": "eu-ai-act-assessment",
-  "version": "0.1.0",
-  "description": "AI-first Agent Skill and engineering toolkits for EU AI Act (Regulation (EU) 2024/1689) codebase audits, gap analysis, and engineering remediation."
+  "version": "0.2.0",
+  "description": "AI-first Agent Skill, modern-stack integrations, and engineering toolkits for EU AI Act (Regulation (EU) 2024/1689) codebase & CI/CD audits.",
+  "author": {
+    "name": "Domjan Barić",
+    "url": "https://github.com/domjanbaric"
+  },
+  "homepage": "https://github.com/domjanbaric/eu-ai-act-assessment",
+  "repository": "https://github.com/domjanbaric/eu-ai-act-assessment"
 }

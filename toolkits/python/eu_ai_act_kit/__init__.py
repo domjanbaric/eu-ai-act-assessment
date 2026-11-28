@@ -1,5 +1,6 @@
 """Zero-dependency EU AI Act (Regulation (EU) 2024/1689) engineering toolkit."""
 
+from .adapters import EuAiActSpanProcessor, OpenFeatureKillSwitchStore
 from .evals import EvalCheckResult, EvalGateResult, EvalThreshold, evaluate_release_gate
 from .incidents import (
     IncidentCategory,
@@ -70,6 +71,7 @@ __all__ = [
     "EvalCheckResult",
     "EvalGateResult",
     "EvalThreshold",
+    "EuAiActSpanProcessor",
     "HumanOversightGate",
     "InMemoryAuditSink",
     "InMemoryDecisionStore",
@@ -80,6 +82,7 @@ __all__ = [
     "JsonlFileSink",
     "KillSwitchStore",
     "MIN_STATUTORY_RETENTION_DAYS",
+    "OpenFeatureKillSwitchStore",
     "OversightDecision",
     "OversightPolicy",
     "SeriousIncident",

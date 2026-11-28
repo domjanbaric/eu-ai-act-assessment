@@ -1,9 +1,16 @@
 {
   "name": "@eu-ai-act-kit/core",
   "version": "0.2.0",
-  "description": "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, and Art. 15 eval gates.",
+  "description": "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, Art. 15 eval gates, and OTel/OpenFeature adapters.",
   "type": "module",
   "license": "Apache-2.0",
+  "author": "Domjan Barić <https://github.com/domjanbaric>",
+  "homepage": "https://github.com/domjanbaric/eu-ai-act-assessment",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/domjanbaric/eu-ai-act-assessment.git",
+    "directory": "toolkits/typescript"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
@@ -19,6 +26,10 @@
     "test": "node --test tests/toolkit.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   },
   "engines": {
     "node": ">=22.0.0"

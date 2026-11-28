@@ -83,3 +83,11 @@ export type {
 
 export { evaluateReleaseGate } from "./evals.ts";
 export type { EvalCheckResult, EvalGateResult, EvalThreshold } from "./evals.ts";
+
+export { EuAiActSpanProcessor, OpenFeatureKillSwitchStore } from "./adapters.ts";
+export type {
+  EuAiActSpanProcessorOptions,
+  OTelLikeSpan,
+  OpenFeatureKillSwitchOptions,
+  OpenFeatureSyncLikeClient,
+} from "./adapters.ts";
