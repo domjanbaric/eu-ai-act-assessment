@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+
+# Node / TypeScript
+node_modules/
+toolkits/typescript/dist/
+*.tsbuildinfo
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local audit logs
+*.jsonl
+*.log

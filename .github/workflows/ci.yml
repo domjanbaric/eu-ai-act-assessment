@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python toolkit tests
+        run: python3 -m unittest discover -s toolkits/python/tests -v
+
+  test-typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run TypeScript toolkit tests
+        run: node --test toolkits/typescript/tests/toolkit.test.ts
+
+  validate-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON manifests and SKILL.md frontmatter
+        run: |
+          python3 -c '
+          import json, pathlib
+          for p in ["plugin.json", ".claude-plugin/plugin.json", "toolkits/typescript/package.json", "toolkits/typescript/tsconfig.json"]:
+              json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+          skill = pathlib.Path("skills/eu-ai-act/SKILL.md").read_text(encoding="utf-8")
+          assert skill.startswith("---\nname: eu-ai-act\n"), "Missing SKILL.md frontmatter"
+          print("All manifests and SKILL.md validated.")
+          '
