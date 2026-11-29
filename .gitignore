@@ -22,3 +22,6 @@ Thumbs.db
 # Local audit logs
 *.jsonl
 *.log
+
+# Local marketing / social assets
+linkedin/
