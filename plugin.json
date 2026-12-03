@@ -1,6 +1,6 @@
 {
   "name": "eu-ai-act-assessment",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "AI-first Agent Skill, standards-based modern-stack integrations, and zero-dependency engineering toolkits for EU AI Act (Regulation (EU) 2024/1689) codebase & CI/CD compliance assessment.",
   "author": {
     "name": "Domjan Barić",

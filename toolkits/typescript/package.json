@@ -1,6 +1,6 @@
 {
   "name": "@eu-ai-act-kit/core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-dependency EU AI Act engineering controls: Art. 12 tamper-evident logging, model/prompt versioning, Art. 50 transparency, Art. 14 human oversight, Art. 73 incident tracking, Art. 15 eval gates, and OTel/OpenFeature adapters.",
   "type": "module",
   "license": "Apache-2.0",
