@@ -2,6 +2,11 @@
 
 All notable changes to **eu-ai-act-assessment** are documented in this file.
 
+## [Unreleased]
+
+### Improved
+- Calibrated `skills/eu-ai-act/SKILL.md`, `resources/gap-assessment-report.md`, and `references/transparency-art50.md` based on real-world dogfooding: strictly separates **Mandatory Legal Obligations (Confirmed Tier)**, **Conditional Legal Blockers (Borderline Tier)**, and **Recommended Engineering Hardening**, adds explicit audit scope/assumptions tracking, and clarifies Art. 50(1) UI disclosure vs. optional API headers.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

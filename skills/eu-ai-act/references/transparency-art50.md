@@ -18,7 +18,8 @@ Art. 50 applies across risk tiers whenever an AI system interacts directly with 
 - Disclosures must be provided in a **clear and distinguishable manner at the latest at the time of the first interaction or exposure**.
 - Disclosures must conform to applicable **accessibility requirements** (e.g., screen-reader compatible ARIA labels, non-color-only indicators, clear plain language).
 
-## Codebase Audit Signals
-- **Chat / Voice / Agent endpoints & UIs:** Look for React/Vue/HTML chat components, Slack/WhatsApp/email bots, or telephony scripts—verify an explicit AI disclosure appears on first turn.
-- **Content generation pipelines:** Look for image (`dall-e`, `imagen`, `stable-diffusion`, `flux`), audio/TTS (`elevenlabs`, `whisper`/TTS), video, or automated article/news publishers—verify machine-readable provenance metadata (Art. 50(2)) and visible user labels (Art. 50(4)).
-- **Recommended Toolkit:** `toolkits/specs/transparency-disclosure.md` (and Python/TypeScript `transparency` modules).
+## Codebase Audit Signals & Severity Calibration
+- **Chat / Voice / Agent UIs (Art. 50(1) & 50(5)):** Inspect HTML templates, client-side JS/React/Vue components, Slack/WhatsApp/email bots, and telephony scripts to verify an explicit, accessible AI disclosure appears at first interaction.
+  - *Calibration note:* Art. 50(1) requires informing the **natural person**. If a web chat UI already displays a clear, accessible AI notice at first interaction, missing custom `X-AI-Generated` HTTP headers on an internal SPA API is **Recommended Engineering Hardening (`P2/P3`)**, not a `P1` Art. 50(1) legal violation.
+- **Content generation pipelines (Art. 50(2) & 50(4)):** Look for image (`dall-e`, `imagen`, `stable-diffusion`, `flux`), audio/TTS (`elevenlabs`, `whisper`/TTS), video, or automated article/news publishers—verify machine-readable provenance metadata (e.g., C2PA Content Credentials in `integrations/c2pa-provenance/`) for downloadable/redistributable synthetic media (Art. 50(2)) and visible user labels for deepfakes or unreviewed public-interest text (Art. 50(4)).
+- **Recommended Integrations & Toolkits:** `integrations/c2pa-provenance/`, `integrations/vercel-ai-and-fastapi/`, or fallback `toolkits/specs/transparency-disclosure.md`.

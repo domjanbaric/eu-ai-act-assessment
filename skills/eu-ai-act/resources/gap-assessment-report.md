@@ -5,7 +5,9 @@
 - **Repository / System Name:** `{{system_name}}`
 - **Commit / Branch Audited:** `{{git_ref}}`
 - **Assessment Date:** `{{date}}`
-- **Assumptions Made:** *(List any `[ASSUMPTION]` items not directly verifiable from code.)*
+- **Assumptions Made:**
+  - `[ASSUMPTION]` *(List every business/deployment assumption not directly verifiable from code.)*
+- **Audit Scope / Uninspected Surfaces:** *(List any relevant client scripts, infra repos, or data pipelines not inspected in this pass.)*
 
 ---
 
@@ -22,8 +24,8 @@
 - **Territorial & Material Scope (Art. 2):** `{{scope_analysis}}`
 - **Open-Source Exemption Check (Art. 2(12) / Art. 53(2)):** `{{oss_status}}`
 - **Operator Role (Art. 3 & Art. 25 role-shift check):** `{{role}}`
-- **Risk Tier(s):** `{{risk_tier}}` *(e.g., Prohibited Red Flag / High-Risk Annex III §X / Limited Art. 50 / GPAI / Minimal)*
-- **Art. 6(3) Derogation Eligibility (if Annex III):** `{{derogation_notes}}`
+- **Confirmed Risk Tier(s):** `{{risk_tier}}` *(e.g., Prohibited Red Flag / High-Risk Annex III §X / Limited Art. 50 / GPAI / Minimal)*
+- **Borderline Tier Watchout / Art. 6(3) Derogation (if applicable):** `{{derogation_notes}}`
 
 ---
 
@@ -34,17 +36,34 @@
 
 ---
 
-## 4. Article-by-Article Gap Matrix (Code + Docs + CI/CD)
+## 4. Calibrated Findings (Code + Docs + CI/CD)
+
+### 4A. Mandatory Legal Obligations (Confirmed Tier Only)
+*(Include ONLY Articles legally binding for the confirmed role and risk tier.)*
 
 | Priority | Legal Basis | Requirement | Status | Codebase / CI Evidence | Concrete Remediation |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `P0/P1/P2` | `Art. XX(Y)` | `{{requirement}}` | `Compliant / Partial / Gap / Legal Review` | `file:line` or `Not found` | `{{specific_fix_and_toolkit}}` |
+| `P0 / P1` | `Art. XX(Y)` | `{{requirement}}` | `Compliant / Partial / Gap / Legal Review` | `file:line` or `Not found` | `{{specific_fix}}` |
+
+### 4B. Conditional Legal Blockers (If Borderline Higher Tier Triggers)
+*(Include obligations that become mandatory ONLY if legal counsel classifies a borderline use case into High-Risk or GPAI—e.g., Art. 19 180-day log retention or Art. 27 FRIA.)*
+
+| Trigger Condition | Legal Basis | Requirement | Current State (`file:line`) | Action If Triggered |
+| :--- | :--- | :--- | :--- | :--- |
+| `If classified High-Risk (Annex III §X)` | `Art. YY` | `{{requirement}}` | `{{evidence}}` | `{{remediation}}` |
+
+### 4C. Recommended Engineering Hardening (Not Legally Mandated by Confirmed Tier)
+*(Strong AI engineering hygiene—such as pinned model IDs, CI eval gates, kill switches, or API disclosure headers when not legally required by the confirmed tier.)*
+
+| Priority | Area | Current State (`file:line`) | Recommended Improvement (`integrations/` or `toolkits/`) |
+| :--- | :--- | :--- | :--- |
+| `P2 / P3` | `{{area}}` | `{{evidence}}` | `{{specific_fix}}` |
 
 ---
 
-## 5. CI/CD & Release Governance Findings
+## 5. CI/CD & Release Governance Summary
 
-| Check | Status | Pipeline Location | Recommended Hardening |
+| Check | Status | Pipeline Location | Recommended Action |
 | :--- | :--- | :--- | :--- |
 | Pinned model & prompt versions | `Pass / Gap` | `{{path}}` | `{{action}}` |
 | Automated eval / bias / safety gate | `Pass / Gap` | `{{path}}` | `{{action}}` |
@@ -53,14 +72,14 @@
 
 ---
 
-## 6. Prioritized Remediation Roadmap
+## 6. Prioritized Action Plan
 
-### Immediate (`P0` / `P1`)
-1. `{{action_item_1}}` *(Legal basis: `Art. XX`, Toolkit/Spec: `toolkits/...`)*
+### Mandatory Compliance Actions (`P0` / `P1`)
+1. `{{mandatory_item_1}}` *(Legal basis: `Art. XX`)*
 
-### Short-Term (`P2`)
-1. `{{action_item_2}}`
+### Conditional / Legal Sign-Off Items
+- `[ ]` Written confirmation of risk tier, operator role, and any Art. 6(3)/(4) derogation.
+- `[ ]` Organizational items (Art. 4 AI literacy brief; plus Art. 17 QMS, Art. 27 FRIA, Art. 49 EU DB registration if High-Risk).
 
-### Legal / Organizational Sign-Off Required
-- `[ ]` Legal confirmation of risk tier, role, and any Art. 6(3) derogation.
-- `[ ]` Organizational governance items (Art. 4 AI literacy records, Art. 17 QMS, Art. 49 EU DB registration, Art. 27 FRIA if deployer).
+### Recommended Engineering Hardening (`P2` / `P3`)
+1. `{{hardening_item_1}}` *(Integration/Toolkit: `integrations/...` or `toolkits/...`)*

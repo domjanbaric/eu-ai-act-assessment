@@ -62,7 +62,7 @@ Inspect the repository directly before asking questions. Look for concrete evide
    - Dependencies (`pyproject.toml`, `requirements*.txt`, `package.json`, `Cargo.toml`, `go.mod`, `pom.xml`) for LLM/ML SDKs (`openai`, `anthropic`, `google-genai`, `langchain`, `llamaindex`, `transformers`, `torch`, `scikit-learn`, `onnxruntime`, `vllm`, `litellm`, `face_recognition`, `mediapipe`, etc.).
    - Model inference calls, system prompts, agent loops, tool/function calling, RAG pipelines, fine-tuning/training scripts, and weight files.
 2. **Domain & Use-Case Signals:**
-   - Endpoints, database schemas, UI labels, READMEs, and prompt instructions revealing domain (HR/recruiting, credit/scoring, healthcare, biometrics, education, content moderation, customer chatbot, image/audio/video generation, autonomous actions).
+   - Endpoints, database schemas, UI HTML **and client-side JS/React/Vue code** (verify dynamic disclosure behavior and copy/export surfaces), READMEs, data-sourcing / scraping configs (`sources.json`, `robots.txt` handling), and prompt instructions revealing domain (HR/recruiting, credit/scoring, healthcare, biometrics, education, public benefits, content moderation, customer chatbot, image/audio/video generation, autonomous actions).
 3. **Engineering Controls Already Present:**
    - **Logging & auditability (Art. 12):** Structured logs, immutable/hash-chained storage, retention configs, PII redaction, trace IDs.
    - **Versioning & lineage (Art. 11 / Annex IV):** Pinned model IDs (not floating aliases like `latest`), prompt versioning, dataset cards/hashes, eval benchmark results.
@@ -81,7 +81,7 @@ Ask **only** concise questions that cannot be inferred from the repo (group into
 - Are you modifying/fine-tuning a third-party model or building on a third-party API? (Art. 25 role-shift check)
 - Who makes final decisions—fully automated, or human-reviewed? (Art. 6(3), Art. 14)
 
-*(If the user asks for an immediate best-effort audit without back-and-forth, proceed with explicitly labeled `[ASSUMPTION]` tags.)*
+*(If the user asks for an immediate best-effort audit without back-and-forth, proceed—and ALWAYS include an explicit **`Assumptions Made`** block at the top of the report listing every `[ASSUMPTION]` plus any major uninspected surfaces.)*
 
 #### Step 3 — Classify Role, Scope & Risk Tier
 Load `roles-and-scope.md`, `prohibited-art5.md`, and whichever tier references apply (`high-risk-classification.md`, `gpai-obligations.md`, `transparency-art50.md`, `deployer-and-literacy.md`). Determine:
@@ -89,13 +89,18 @@ Load `roles-and-scope.md`, `prohibited-art5.md`, and whichever tier references a
 2. **Operator Role(s):** Provider, Deployer, Importer, Distributor, or Art. 25 Role-Shifted Provider.
 3. **Risk Tier(s):** Prohibited red flags (check first!), High-Risk (Annex I / Annex III + Art. 6(3) derogation check), GPAI model, Limited/Transparency (Art. 50), or Minimal Risk (+ Art. 4 AI literacy).
 
-#### Step 4 — Article-Traceable Gap Analysis
-For every applicable obligation, compare against actual codebase & CI/CD evidence. Produce a structured report following [resources/gap-assessment-report.md](./resources/gap-assessment-report.md) with:
-- **Status:** `Compliant (Code Evidence)` | `Partial` | `Gap` | `Needs Legal/Process Review`
-- **Legal Basis:** Exact Article, paragraph, and Annex citation.
+#### Step 4 — Article-Traceable Gap Analysis (Strict 3-Bucket Calibration)
+For every obligation, compare against actual codebase & CI/CD evidence following [resources/gap-assessment-report.md](./resources/gap-assessment-report.md). **Never inflate High-Risk obligations (`Arts. 9–15, 17, 19, 26–27, 43, 49, 72–73`) into `P1` legal violations on a Limited-Risk or Minimal-Risk system.** Strictly separate findings into three buckets:
+1. **Mandatory Legal Obligations (Confirmed Tier):** Only Articles legally required for the confirmed role & risk tier (e.g., Art. 5 screening, Art. 4 AI literacy, and Art. 50 for Limited Risk; Arts. 8–19 / 43 / 49 / 72–73 only when confirmed High-Risk; Arts. 53–55 only when GPAI provider).
+2. **Conditional Legal Blockers (If Borderline Tier Triggers):** Obligations that would become mandatory *only if* legal counsel classifies a borderline use case into a higher tier (e.g., a public-body chatbot touching Annex III §5(a) → Art. 27 FRIA + Art. 19 180-day log retention).
+3. **Recommended Engineering Hardening (Not Legally Mandated by Tier):** Strong AI engineering practices (pinned model snapshots, CI eval gates, global runtime kill switch, custom `X-AI-Generated` HTTP headers on internal SPA APIs) explicitly labeled as `Best Practice`, not legal non-compliance.
+
+For every row include:
+- **Status:** `Compliant (Code Evidence)` | `Partial` | `Gap` | `Needs Legal/Process Review` | `Best Practice`
+- **Legal Basis:** Exact Article, paragraph, and Annex citation (or `Engineering Best Practice` for Bucket 3).
 - **Codebase / CI Evidence:** Exact file paths and line ranges inspected (never guess or fabricate).
-- **Concrete Remediation:** Specific code, doc, or CI/CD change—referencing the matching toolkit or spec in `toolkits/`.
-- **Priority:** `P0 Blocker` (Art. 5 red flags / hard compliance blockers) → `P1 High` → `P2 Medium` → `P3 Recommended`.
+- **Concrete Remediation:** Specific code, doc, or CI/CD change—referencing `integrations/` first, or `toolkits/` as fallback.
+- **Priority:** `P0 Blocker` (Art. 5 red flags / confirmed hard legal blockers) → `P1 Legal Gap` (mandatory for confirmed tier) → `P2 Conditional / Medium` → `P3 Recommended Hardening`.
 
 ---
 
@@ -135,5 +140,6 @@ When asked to fix gaps or implement compliance controls, **prefer integrating wi
 
 ## Quality Rules
 - **No hallucinated citations:** Only cite Articles/Annexes verified against `./references/`. If an edge case involves newer implementing acts or harmonized standards not covered in `./references/`, state that explicitly and recommend checking official EU AI Office publications.
-- **No fake evidence:** Only cite file paths and line numbers you actually read.
+- **Strict legal calibration (never cry wolf):** Match legal severity strictly to the confirmed risk tier. Do not present High-Risk provider obligations (Arts. 9–15, 19) or optional API headers as `P1` legal violations on a Limited-Risk or Minimal-Risk app—place them in Conditional Blockers or Recommended Engineering Hardening.
+- **No fake evidence:** Only cite file paths and line numbers you actually read, and explicitly note any relevant directories/files left uninspected.
 - **Preserve developer ergonomics:** Recommend the lightest compliant control that genuinely closes the risk—avoid bureaucratic boilerplate when a clean code guard or CI check solves it better.
